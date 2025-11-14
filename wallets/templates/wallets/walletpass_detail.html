@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل البطاقة الرقمية{% endblock %}
+
+{% block content %}
+<section>
+    <h1>تفاصيل البطاقة الرقمية</h1>
+    <div class="card">
+        <p><strong>الحجز:</strong> {{ wallet_pass.grant.reservation.reference_code }}</p>
+        <p><strong>المنصة:</strong> {{ wallet_pass.get_platform_display }}</p>
+        <p><strong>رمز التنزيل:</strong> {{ wallet_pass.download_token }}</p>
+        <p><strong>الرابط:</strong> <a href="{{ wallet_pass.download_url }}">{{ wallet_pass.download_url }}</a></p>
+        <p><strong>الصلاحية:</strong> {{ wallet_pass.expires_at|date:"Y-m-d H:i" }}</p>
+        <p><strong>تم التسليم:</strong> {% if wallet_pass.delivered_at %}{{ wallet_pass.delivered_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</p>
+    </div>
+</section>
+{% endblock %}
+

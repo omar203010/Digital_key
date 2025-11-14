@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الحجوزات{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="flex-between">
+        <div>
+            <h1>الحجوزات</h1>
+            <p class="text-muted">إدارة الحجوزات الحالية والقادمة.</p>
+        </div>
+        <a href="{% url 'reservations:create' %}" class="button button--primary">إنشاء حجز</a>
+    </div>
+</section>
+
+<section>
+    <input type="search" placeholder="ابحث بالاسم أو الكود" data-table-filter="#reservations-table" class="search-input" />
+
+    <table id="reservations-table">
+        <thead>
+            <tr>
+                <th>الكود</th>
+                <th>الضيف</th>
+                <th>الوحدة</th>
+                <th>تاريخ الوصول</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.reference_code }}</td>
+                <td>{{ reservation.guest_full_name }}</td>
+                <td>{{ reservation.unit.name }}</td>
+                <td>{{ reservation.check_in|date:"Y-m-d H:i" }}</td>
+                <td>{{ reservation.get_status_display }}</td>
+                <td><a href="{% url 'reservations:detail' reservation.reference_code %}" class="button button--ghost">عرض</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">لا توجد حجوزات مسجلة.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+

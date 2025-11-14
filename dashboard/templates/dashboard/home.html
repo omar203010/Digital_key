@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<section>
+    <h1>لوحة التحكم</h1>
+    <p class="text-muted">نظرة سريعة على أداء المنصة وحالة الحجوزات اليوم.</p>
+
+    <div class="stats-grid">
+        <div class="stat">
+            <span>حجوزات اليوم</span>
+            <strong>{{ bookings_today }}</strong>
+        </div>
+        <div class="stat">
+            <span>نسبة الإشغال الحالية</span>
+            <strong>{{ occupancy_rate }}%</strong>
+        </div>
+        <div class="stat">
+            <span>الوحدات المتاحة</span>
+            <strong>{{ available_units }}</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card" style="grid-column: span 12;">
+            <h3>الحجوزات النشطة</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الضيف</th>
+                        <th>الوحدة</th>
+                        <th>تاريخ الوصول</th>
+                        <th>تاريخ المغادرة</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in active_reservations %}
+                    <tr>
+                        <td>{{ reservation.guest_full_name }}</td>
+                        <td>{{ reservation.unit.name }}</td>
+                        <td>{{ reservation.check_in|date:"Y-m-d H:i" }}</td>
+                        <td>{{ reservation.check_out|date:"Y-m-d H:i" }}</td>
+                        <td><span class="badge badge--success">نشط</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-muted">لا توجد حجوزات نشطة الآن.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="grid-column: span 7;">
+            <h3>الحجوزات القادمة</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الضيف</th>
+                        <th>الوحدة</th>
+                        <th>الاستلام</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in next_reservations %}
+                    <tr>
+                        <td>{{ reservation.guest_full_name }}</td>
+                        <td>{{ reservation.unit.name }}</td>
+                        <td>{{ reservation.check_in|date:"Y-m-d H:i" }}</td>
+                        <td>{{ reservation.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">لا توجد حجوزات مستقبلية في الأسبوع القادم.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="grid-column: span 5;">
+            <h3>حالة الأقفال</h3>
+            <p>الأقفال المتصلة: <strong>{{ online_locks }}</strong></p>
+            <p>الأقفال غير المتصلة: <strong>{{ offline_locks }}</strong></p>
+        </div>
+
+        <div class="card" style="grid-column: span 12;">
+            <h3>سجل آخر عمليات الدخول</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الوحدة</th>
+                        <th>نوع الحدث</th>
+                        <th>الضيف</th>
+                        <th>التوقيت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in recent_events %}
+                    <tr>
+                        <td>{{ event.lock_device.name }}</td>
+                        <td>{{ event.get_event_type_display }}</td>
+                        <td>{{ event.grant.reservation.guest_full_name }}</td>
+                        <td>{{ event.occurred_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">لا توجد أحداث مسجلة مؤخراً.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+

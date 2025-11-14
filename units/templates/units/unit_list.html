@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}الوحدات السكنية{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="flex-between">
+        <div>
+            <h1>الوحدات السكنية</h1>
+            <p class="text-muted">إدارة الشقق المتاحة وربطها بالأقفال الذكية.</p>
+        </div>
+        <a href="{% url 'units:create' %}" class="button button--primary">إضافة وحدة</a>
+    </div>
+</section>
+
+<section>
+    <input type="search" placeholder="ابحث عن وحدة" data-table-filter="#units-table" class="search-input" />
+
+    <table id="units-table">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>السعة</th>
+                <th>القفل المرتبط</th>
+                <th>الحالة</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unit in units %}
+            <tr>
+                <td>{{ unit.name }}</td>
+                <td>{{ unit.capacity }}</td>
+                <td>{% if unit.lock_device %}{{ unit.lock_device.name }}{% else %}<span class="text-muted">غير مرتبط</span>{% endif %}</td>
+                <td>
+                    {% if unit.is_active %}
+                        <span class="badge badge--success">نشط</span>
+                    {% else %}
+                        <span class="badge badge--danger">متوقف</span>
+                    {% endif %}
+                </td>
+                <td><a href="{% url 'units:edit' unit.slug %}" class="button button--ghost">تعديل</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">لم يتم إضافة وحدات بعد.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+

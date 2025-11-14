@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}البطاقات الرقمية{% endblock %}
+
+{% block content %}
+<section>
+    <h1>البطاقات الرقمية</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>الحجز</th>
+                <th>المنصة</th>
+                <th>رابط التنزيل</th>
+                <th>الصلاحية</th>
+                <th>التسليم</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for wallet_pass in wallet_passes %}
+            <tr>
+                <td>{{ wallet_pass.grant.reservation.reference_code }}</td>
+                <td>{{ wallet_pass.get_platform_display }}</td>
+                <td><a href="{{ wallet_pass.download_url }}">{{ wallet_pass.download_url }}</a></td>
+                <td>{{ wallet_pass.expires_at|date:"Y-m-d H:i" }}</td>
+                <td>{% if wallet_pass.delivered_at %}{{ wallet_pass.delivered_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
+                <td><a href="{% url 'wallets:detail' wallet_pass.pk %}" class="button button--ghost">تفاصيل</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">لم يتم إصدار بطاقات بعد.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+

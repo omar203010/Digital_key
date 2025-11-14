@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}سجل الدخول{% endblock %}
+
+{% block content %}
+<section>
+    <h1>سجل الدخول</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>القفل</th>
+                <th>نوع العملية</th>
+                <th>الضيف</th>
+                <th>التوقيت</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.lock_device.name }}</td>
+                <td>{{ event.get_event_type_display }}</td>
+                <td>{{ event.grant.reservation.guest_full_name }}</td>
+                <td>{{ event.occurred_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">لا توجد سجلات.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+

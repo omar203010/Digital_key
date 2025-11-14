@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}اختبار بطاقة Google Wallet{% endblock %}
+
+{% block content %}
+<section>
+    <h1>اختبار إضافة بطاقة إلى محفظة Google</h1>
+    <p class="text-muted">
+        استخدم هذا الاختبار للتأكد من أن حساب Google Wallet لديك مهيأ بشكل صحيح. بعد الضغط على الزر
+        امسح الباركود أو افتح الرابط من متصفح الهاتف لإضافة البطاقة.
+    </p>
+
+    {% if not service_enabled %}
+        <div class="alert alert--error">
+            لم يتم تهيئة Google Wallet في بيئة التطوير (استخدمنا رابطًا تجريبيًا).
+            تأكد من ضبط <code>GOOGLE_ISSUER_ID</code> وملف الخدمة ووجود حزم Google في البيئة.
+        </div>
+    {% endif %}
+
+    <div class="wallet-pass-entry">
+        <div class="wallet-pass-entry__actions">
+            <span class="badge">Google Wallet Test</span>
+            <p class="text-muted">
+                اضغط على الزر أو امسح الباركود لإضافة بطاقة اختبارية.
+            </p>
+            <a class="button button--primary" href="{{ save_url }}" target="_blank" rel="noopener">
+                افتح بطاقة الاختبار
+            </a>
+            {% if save_url_is_simulated %}
+                <small class="text-muted">
+                    هذا رابط تجريبي (simulated) لأن الخدمة تعمل في وضع محاكاة.
+                </small>
+            {% endif %}
+        </div>
+        <div
+            class="wallet-pass-qr"
+            data-qr-value="{{ save_url }}"
+            data-qr-size="150"
+            data-qr-label="امسح لإضافة بطاقة الاختبار"
+        ></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/vendor/qrcode.min.js' %}"></script>
+<script src="{% static 'js/pass-qr.js' %}"></script>
+{% endblock %}
+
+

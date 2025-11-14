@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}الأقفال الذكية{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="flex-between">
+        <div>
+            <h1>الأقفال الذكية</h1>
+            <p class="text-muted">متابعة حالة الأقفال ومستوى البطارية.</p>
+        </div>
+        <a href="{% url 'units:lock-create' %}" class="button button--primary">إضافة قفل</a>
+    </div>
+</section>
+
+<table>
+    <thead>
+        <tr>
+            <th>الاسم</th>
+            <th>المعرف</th>
+            <th>الحالة</th>
+            <th>البطارية</th>
+            <th>الوحدة المرتبطة</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for lock in locks %}
+        <tr>
+            <td>{{ lock.name }}</td>
+            <td>{{ lock.hardware_id }}</td>
+            <td>{{ lock.get_status_display }}</td>
+            <td>{% if lock.battery_level %}{{ lock.battery_level }}%{% else %}-{% endif %}</td>
+            <td>{% if lock.unit %}{{ lock.unit.name }}{% else %}<span class="text-muted">غير مرتبطة</span>{% endif %}</td>
+            <td><a href="{% url 'units:lock-edit' lock.pk %}" class="button button--ghost">تعديل</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted">لا توجد أقفال بعد.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+

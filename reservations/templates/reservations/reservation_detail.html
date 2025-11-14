@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تفاصيل الحجز {{ reservation.reference_code }}{% endblock %}
+
+{% block content %}
+<section>
+    <div class="flex-between">
+        <div>
+            <h1>تفاصيل الحجز</h1>
+            <p class="text-muted">كود الحجز: {{ reservation.reference_code }}</p>
+        </div>
+        <a href="{% url 'reservations:edit' reservation.reference_code %}" class="button button--primary">تعديل</a>
+    </div>
+
+    <div class="card">
+        <h3>بيانات الحجز</h3>
+        <p><strong>الضيف:</strong> {{ reservation.guest_full_name }} - {{ reservation.guest_phone }}</p>
+        <p><strong>البريد الإلكتروني:</strong> {{ reservation.guest_email }}</p>
+        <p><strong>الوحدة:</strong> {{ reservation.unit.name }}</p>
+        <p><strong>الوصول:</strong> {{ reservation.check_in|date:"Y-m-d H:i" }}</p>
+        <p><strong>المغادرة:</strong> {{ reservation.check_out|date:"Y-m-d H:i" }}</p>
+        <p><strong>الحالة:</strong> {{ reservation.get_status_display }}</p>
+        <p><strong>تعليمات الدخول:</strong> {{ reservation.access_instructions|default:"-" }}</p>
+
+        <form method="post" action="{% url 'reservations:status-update' reservation.reference_code 'cancelled' %}">
+            {% csrf_token %}
+            {% if reservation.status != reservation.Status.CANCELLED %}
+                <button class="button button--ghost" type="submit">إلغاء الحجز</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>المفاتيح الرقمية</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>القفل</th>
+                    <th>الحالة</th>
+                    <th>صالح من</th>
+                    <th>صالح إلى</th>
+                    <th>البطاقات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grant in access_grants %}
+                <tr>
+                    <td>{{ grant.lock_device.name }}</td>
+                    <td>{{ grant.get_status_display }}</td>
+                    <td>{{ grant.valid_from|date:"Y-m-d H:i" }}</td>
+                    <td>{{ grant.valid_until|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if grant.wallet_passes.all %}
+                            {% for wallet_pass in grant.wallet_passes.all %}
+                                <div class="wallet-pass-entry">
+                                    <div class="wallet-pass-entry__actions">
+                                        <span class="badge">{{ wallet_pass.get_platform_display }}</span>
+                                        <p class="text-muted">
+                                            امسح الباركود أدناه لإضافة البطاقة مباشرة إلى محفظتك الرقمية.
+                                        </p>
+                                        <p class="wallet-pass-entry__serial">
+                                            رمز البطاقة: {{ wallet_pass.serial_number }}
+                                        </p>
+                                    </div>
+                                    {% if wallet_pass.download_url %}
+                                        <div
+                                            class="wallet-pass-qr"
+                                            data-qr-value="{{ wallet_pass.absolute_download_url }}"
+                                            data-qr-size="140"
+                                            data-qr-label="امسح لإضافة البطاقة"
+                                        ></div>
+                                    {% else %}
+                                        <small class="text-muted">يتم تجهيز البطاقة...</small>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">لم تُولَّد بطاقة بعد.</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">لم يتم إصدار مفتاح رقمي بعد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/vendor/qrcode.min.js' %}"></script>
+<script src="{% static 'js/pass-qr.js' %}"></script>
+{% endblock %}
+

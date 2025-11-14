@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}صلاحيات الدخول{% endblock %}
+
+{% block content %}
+<section>
+    <h1>صلاحيات الدخول</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>الحجز</th>
+                <th>الوحدة</th>
+                <th>القفل</th>
+                <th>الحالة</th>
+                <th>الصلاحية</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for grant in grants %}
+            <tr>
+                <td>{{ grant.reservation.reference_code }}</td>
+                <td>{{ grant.reservation.unit.name }}</td>
+                <td>{{ grant.lock_device.name }}</td>
+                <td>{{ grant.get_status_display }}</td>
+                <td>{{ grant.valid_from|date:"Y-m-d H:i" }} — {{ grant.valid_until|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">لا توجد صلاحيات بعد.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+
